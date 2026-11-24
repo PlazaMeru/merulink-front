@@ -23,7 +23,7 @@ import HasPermission from '../Shared/HasPermission';
 
 import '../../Calendar.css';
 
-export default function Calendar() {
+export default function Calendar({ publicMode = false }) {
 
   const [weekendsVisible, setWeekendsVisible] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -185,8 +185,7 @@ export default function Calendar() {
   };
 
 
-  return (
-    <HasPermission permissions={['view-calendar']} >
+  const calendarContent = (
       <div className='w-full'>
         <div className='calendar-container'>
           <div className='demo-app-main relative'>
@@ -270,7 +269,13 @@ export default function Calendar() {
           </div>
         
       </div>
-    </HasPermission>
-    
   );
+
+  return publicMode
+      ? calendarContent
+      : (
+          <HasPermission permissions={['view-calendar']}>
+            {calendarContent}
+          </HasPermission>
+        );
 }

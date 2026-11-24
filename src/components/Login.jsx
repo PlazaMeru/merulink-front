@@ -103,7 +103,7 @@ const Login = () => {
               {submitting ? 'Verificando...' : 'Iniciar Sesión'}
             </button>
             <div className="-mt-3 text-center">
-              <Link className="link-invite-mode" to={"/"}>
+              <Link className="link-invite-mode" to={"/public/calendar/events"}>
                 Modo Invitado
               </Link>
             </div>

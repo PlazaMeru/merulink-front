@@ -19,6 +19,7 @@ const Calendar = lazy(() => import("./Calendar/Calendar"));
 const Login = lazy(() => import("./Login"));
 const ChangePassword = lazy(() => import("./ChangePassword"));
 const ForbiddenPage = lazy(() => import("./Shared/ForbiddenPage"));
+const PublicCalendarPage = lazy(() => import("./Calendar/PublicCalendarPage"));
 
 import { EventProvider } from "../context/EventContext";
 import { LockerRoomProvider } from "../context/LockerRoomContext";
@@ -140,6 +141,7 @@ export default function Workspace() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/cambiar-contrasena" element={<ChangePassword />} />
+        <Route path="/public/calendar/events" element={<PublicCalendarPage />} />
 
         <Route path="/" element={<HomePage />} />
 

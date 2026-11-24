@@ -17,7 +17,7 @@ export const useEvents = () => {
 };
 
 // Provider con la lógica y el estado
-export const EventProvider = ({ showNotification, children }) => {
+export const EventProvider = ({ showNotification, publicMode = false, children }) => {
 
   const [selectedCategory, setSelectedCategory] = useState('');
   const [eventData, setEventData] = useState([]);
@@ -47,14 +47,12 @@ export const EventProvider = ({ showNotification, children }) => {
     try {
       
       // Carga Eventos de BD
-      const eventResults = await axios.get(`
-                                            ${ENV.API_BACK_URL}events?
-                                            categoryKeys=${categoryKeys}
-                                            &history=${history}
-                                            &anyDateInCategory=${anyDateInCategory}
-                                            &year=${year}
-                                            &month=${month}
-                                          `);
+      const endpoint = publicMode
+        ? 'public/calendar/events'
+        : 'events';
+      const eventResults = await axios.get(
+        `${ENV.API_BACK_URL}${endpoint}?categoryKeys=${categoryKeys}&history=${history}&anyDateInCategory=${anyDateInCategory}&year=${year}&month=${month}`
+      );
       const eventResultsData = eventResults.data.data;
 
       console.log("eventResultsData", eventResultsData);
