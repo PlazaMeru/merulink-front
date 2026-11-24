@@ -13,11 +13,13 @@ export default function PublicCalendarPage() {
     <div className="min-h-screen bg-[#1e2022]">
       <GuestBar />
       <EventProvider showNotification={showNotification} publicMode>
-        <main className="p-4">
-          <Suspense fallback={<LoadingSpinner />}>
-            <Calendar publicMode />
-          </Suspense>
-        </main>
+          <main className="workspace flex-1 mt-5">
+            <div className="content-center">
+            <Suspense fallback={<LoadingSpinner />}>
+              <Calendar publicMode />
+            </Suspense>
+          </div>
+          </main>
       </EventProvider>
     </div>
   );
