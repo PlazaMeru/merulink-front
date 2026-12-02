@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 
 import { EVENT_TYPE_OPTIONS } from '../../../utils/StaticData/event-utils';
+import { getPlainText } from '../../../utils/text-utils';
 
 import ButtonCancel from '../../Shared/ButtonCancel';
 
@@ -31,8 +32,8 @@ function HighlightedEventModal({ event, onClose }) {
     { label: 'Estado', value: event?.status },
     { label: 'Tipo de evento', value: eventTypeLabel(event?.event_type) },
     { label: 'Día no laborable', value: event?.non_working ? 'Sí' : null },
-    { label: 'Descripción', value: event?.description, wide: true },
-    { label: 'Comentarios', value: event?.comments, wide: true },
+    { label: 'Descripción', value: getPlainText(event?.description), wide: true },
+    { label: 'Comentarios', value: getPlainText(event?.comments), wide: true },
     { label: 'Categoría', value: event?.category },
   ].filter((row) => row.value !== null && row.value !== undefined && row.value !== '');
 
@@ -60,7 +61,11 @@ function HighlightedEventModal({ event, onClose }) {
                 className={`flex items-baseline gap-2 min-w-0 ${row.wide ? 'sm:col-span-2' : ''}`}
               >
                 <span className="text-xs font-bold text-[#00A4BC] shrink-0">{row.label}:</span>
-                <span className="text-sm text-gray-200 wrap-break-word min-w-0">{row.value}</span>
+                <span
+                  className={`text-sm text-gray-200 wrap-break-word min-w-0 ${row.wide ? 'whitespace-pre-line' : ''}`}
+                >
+                  {row.value}
+                </span>
               </div>
             ))
           )}
