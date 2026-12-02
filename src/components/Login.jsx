@@ -70,6 +70,10 @@ const Login = () => {
               <input
                 type="text"
                 autoFocus
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoComplete="username"
                 placeholder="Nombre usuario Ejem: n.apellido"
                 {...register('username')}
                 className="input-dark"

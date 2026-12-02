@@ -83,7 +83,7 @@ export default function MeruLinkData({ viewMode, isEmployeeActive, disabledClass
       if (!firstNameWatch || !lastNameWatch) return;
 
       const firstName = (firstNameWatch || '').toLowerCase().trim();
-      const lastName = (lastNameWatch || '').toLowerCase().trim();
+      const lastName = (lastNameWatch || '').toLowerCase().trim().replace(/\s+/g, '');
       setValue('userName', `${firstName.charAt(0)}.${lastName}`);
       setValue('userPass', (ciWatch || '').replace(/\./g, ''));
     }
@@ -102,6 +102,14 @@ export default function MeruLinkData({ viewMode, isEmployeeActive, disabledClass
     setLoadingResetPass(true);
     await toggleResetPass(employee);
     setLoadingResetPass(false);
+  };
+
+  // El username siempre en minúsculas mientras se escribe
+  const userNameField = register('userName');
+
+  const handleUserNameChange = (e) => {
+    e.target.value = e.target.value.toLowerCase();
+    userNameField.onChange(e);
   };
 
   return (
@@ -134,7 +142,8 @@ export default function MeruLinkData({ viewMode, isEmployeeActive, disabledClass
                     <input 
                       readOnly={viewMode}
                       placeholder='Ingrese nombre usuario'
-                      {...register('userName')} 
+                      {...userNameField}
+                      onChange={handleUserNameChange}
                       className={`w-full md:w-64 px-3 py-2 rounded-lg filter-input ${disabledClasses}`} 
                     />
                     {errors.userName && <ErrorMessage msg={errors.userName.message} />}

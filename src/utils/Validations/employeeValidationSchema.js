@@ -109,6 +109,7 @@ export const employeeValidationSchema = (options = {}) => {
     position: yup.string().required('Cargo es requerido'),
     userName: yup
       .string()
+      .trim()
       .nullable()
       .optional()
       .when('useMeruLink', {
@@ -116,7 +117,12 @@ export const employeeValidationSchema = (options = {}) => {
         then: (schema) => 
           schema
             .required('Nombre de usuario es requerido.')
-            .min(4, 'Mínimo 4 caracteres'),
+            .min(4, 'Mínimo 4 caracteres')
+            .max(20, 'Máximo 20 caracteres')
+            .matches(
+              /^[\p{L}\p{N}._-]+$/u,
+              'El usuario solo admite letras, números, punto, guion y guion bajo'
+            ),
 
         otherwise: (schema) => 
           schema.notRequired().nullable()
