@@ -261,6 +261,29 @@ export const EventProvider = ({ showNotification, publicMode = false, children }
     }
   };
 
+  const updateEventTemplate = async (templateId, payload) => {
+    try {
+      if (!templateId) {
+        showNotification('Error:', 'No se encontró el ID de la plantilla', 'error');
+        return false;
+      }
+
+      const response = await axios.put(`${ENV.API_BACK_URL}eventTemplates/${templateId}`, payload);
+      const updatedTemplate = response.data.data;
+
+      setTemplates(prevData => prevData.map(temp => (
+        temp.id === updatedTemplate.id ? updatedTemplate : temp
+      )));
+
+      showNotification('Plantilla actualizada con éxito');
+      return true;
+
+    } catch (error) {
+      showNotification('Error al actualizar la plantilla', error.response?.data?.message || error?.message, 'error');
+      return false;
+    }
+  };
+
   // Eventos de Google
   const handleGoogleEvents = async (formData) => {
     try {
@@ -303,6 +326,7 @@ export const EventProvider = ({ showNotification, publicMode = false, children }
     createEvent,
     createEditBankingEvents,
     deleteEventTemplate,
+    updateEventTemplate,
     handleGoogleEvents,
     updateEvent,
     deleteEvent,

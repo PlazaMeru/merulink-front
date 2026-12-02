@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useEvents } from '../../context/EventContext';
 
-import { STATUS_EVENTS } from '../../utils/StaticData/event-utils';
+import { STATUS_EVENTS, EVENT_TYPE_OPTIONS } from '../../utils/StaticData/event-utils';
 import ButtonRadioGeneric from './ButtonRadioGeneric';
 
 function ToggleStatus({ readOnly, register, errors, setValue, watch, dynamicClasses }) {
@@ -18,10 +18,7 @@ function ToggleStatus({ readOnly, register, errors, setValue, watch, dynamicClas
     setValue("eventType", null, { shouldValidate: true, shouldDirty: true });
   };
 
-  const radioOptions = [
-    { optionOne: { value: "paid", label: "Pagado" } }, 
-    { optionTwo: { value: "courtesy", label: "Cortesía" } }
-  ];
+  const [eventTypePaid, eventTypeCourtesy] = EVENT_TYPE_OPTIONS;
 
   return (
     <>
@@ -56,8 +53,8 @@ function ToggleStatus({ readOnly, register, errors, setValue, watch, dynamicClas
         <ButtonRadioGeneric 
           disabled={readOnly} 
           dynamicClasses={dynamicClasses} 
-          optionOne={radioOptions[0].optionOne} 
-          optionTwo={radioOptions[1].optionTwo} 
+          optionOne={eventTypePaid} 
+          optionTwo={eventTypeCourtesy} 
         /> 
       )}
     </div>
