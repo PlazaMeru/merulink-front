@@ -141,7 +141,7 @@ export default function Workspace() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/cambiar-contrasena" element={<ChangePassword />} />
-        <Route path="/public/calendar/events" element={<PublicCalendarPage />} />
+        <Route path="/publico/calendario" element={<PublicCalendarPage />} />
 
         <Route path="/" element={<HomePage />} />
 

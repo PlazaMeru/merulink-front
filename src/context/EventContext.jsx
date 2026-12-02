@@ -48,7 +48,7 @@ export const EventProvider = ({ showNotification, publicMode = false, children }
       
       // Carga Eventos de BD
       const endpoint = publicMode
-        ? 'public/calendar/events'
+        ? 'publico/calendario'
         : 'events';
       const eventResults = await axios.get(
         `${ENV.API_BACK_URL}${endpoint}?categoryKeys=${categoryKeys}&history=${history}&anyDateInCategory=${anyDateInCategory}&year=${year}&month=${month}`
