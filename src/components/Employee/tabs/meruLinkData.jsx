@@ -12,6 +12,7 @@ import { PasswordInputEye } from '../../togglePasswordVisibility';
 import LabelFieldForm from "../../Shared/LabelFieldForm";
 import ErrorMessage from '../../Shared/ErrorMessage';
 import SpanText from '../../Shared/SpanText';
+import { lowerOption } from '../../../utils/text-utils';
 
 export default function MeruLinkData({ viewMode, isEmployeeActive, disabledClasses, employee }) {
 
@@ -104,14 +105,6 @@ export default function MeruLinkData({ viewMode, isEmployeeActive, disabledClass
     setLoadingResetPass(false);
   };
 
-  // El username siempre en minúsculas mientras se escribe
-  const userNameField = register('userName');
-
-  const handleUserNameChange = (e) => {
-    e.target.value = e.target.value.toLowerCase();
-    userNameField.onChange(e);
-  };
-
   return (
     <>
       <div className="flex items-center gap-4 mb-4 pl-4">
@@ -136,22 +129,21 @@ export default function MeruLinkData({ viewMode, isEmployeeActive, disabledClass
             <div className="col-span-full mx-auto w-full max-w-lg rounded-xl p-6 md:p-4">
               <div className='bg-[#ffffff21] rounded-xl p-6'>
                 {/* Nombre de Usuario */}
-                <div className='flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-2'>
+                <div className='flex flex-col md:flex-row md:items-start md:justify-between mb-4 gap-2'>
                   <LabelFieldForm field="Nombre Usuario" simbol="*" />
-                  <div className='w-full md:w-auto md:ml-auto'>
+                  <div className='w-full md:w-64 md:ml-auto'>
                     <input 
                       readOnly={viewMode}
                       placeholder='Ingrese nombre usuario'
-                      {...userNameField}
-                      onChange={handleUserNameChange}
-                      className={`w-full md:w-64 px-3 py-2 rounded-lg filter-input ${disabledClasses}`} 
+                      {...register('userName', lowerOption)}
+                      className={`w-full px-3 py-2 rounded-lg filter-input ${disabledClasses}`} 
                     />
                     {errors.userName && <ErrorMessage msg={errors.userName.message} />}
                   </div>
                 </div>
 
                 {/* Contraseña */}
-                <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-2'>
+                <div className='flex flex-col md:flex-row md:items-start md:justify-between gap-2'>
                   <LabelFieldForm field="Contraseña" simbol="*" />
                   <div className='w-full md:w-64 md:ml-auto'>
                     <PasswordInputEye register={register} errors={errors} viewMode={viewMode} hasUserCreated={hasUserCreated} />
@@ -159,7 +151,7 @@ export default function MeruLinkData({ viewMode, isEmployeeActive, disabledClass
                 </div>
 
                 {/* Rol */}
-                <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-2 mt-3'>
+                <div className='flex flex-col md:flex-row md:items-start md:justify-between gap-2 mt-3'>
                   <LabelFieldForm field="Rol" simbol="*" />
                   <div className='w-full md:w-64 md:ml-auto'>
                     <select
