@@ -319,7 +319,7 @@ export default function EventForm({ mode = 'create' }) {
         </div>
       ) : (
         <>
-        {(viewMode && !isMeruBirthDay) && <HeadFormButtons url={`/eventos/editar/${event?.id}`} data={[]} disabled={disabled} /> }
+        {(viewMode && !isMeruBirthDay) && <HeadFormButtons url={`/eventos/editar/${event?.id}`} data={[]} disabled={disabled} hideEdit={Boolean(location.state?.fromTemplate)} /> }
         
         <div className="table-container rounded-lg shadow-md p-6 w-full overflow-auto">
           <form onSubmit={handleSubmit(onSubmit, onError)}> 

@@ -2,7 +2,7 @@ import { PencilIcon } from "@heroicons/react/24/solid";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-function HeadFormButtons({ onBack, url = '', data = null, setIsEditing, disabled }) {
+function HeadFormButtons({ onBack, url = '', data = null, setIsEditing, disabled, hideEdit = false }) {
   const navigate = useNavigate();
 
   const handleEditClick = () => {
@@ -19,15 +19,17 @@ function HeadFormButtons({ onBack, url = '', data = null, setIsEditing, disabled
 
   return (
     <div className="buttons-bar flex gap-2 items-center justify-end mb-2">
-      <button
-        disabled={disabled} 
-        type="button"
-        onClick={handleEditClick} 
-        className="buttons-bar-btn flex text-3xl font-semibold" 
-        title="Editar"
-      >
-        <PencilIcon className="w-4 h-4 text-white" />
-      </button>
+      {!hideEdit && (
+        <button
+          disabled={disabled} 
+          type="button"
+          onClick={handleEditClick} 
+          className="buttons-bar-btn flex text-3xl font-semibold" 
+          title="Editar"
+        >
+          <PencilIcon className="w-4 h-4 text-white" />
+        </button>
+      )}
       <button 
         type="button" 
         onClick={() => (typeof onBack === 'function' ? onBack() : navigate(-1))} 
