@@ -16,6 +16,7 @@ import HistoryViewer from './viewers/HistoryViewer';
 import ScheduleWorkflowSteps from './ScheduleWorkflowSteps';
 import ScheduleTopBar from '../Shared/ScheduleTopBar';
 import ScheduleLegend from './ScheduleLegend';
+import HighlightedEvents from './HighlightedEvents';
 import ShiftLegend from '../Shift/ShiftLegend';
 import SpanText from '../Shared/SpanText';
 import LiveAlerts from '../Shared/LiveAlerts';
@@ -473,9 +474,9 @@ const ScheduleGrid = forwardRef(({
                 </>
               )}
 
-              <div className="flex flex-col md:flex-row gap-3 w-full div-border">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 w-full div-border items-start">
                 <ScheduleLegend />
-                <div className="flex flex-col w-full md:flex-1"> 
+                <div className="flex flex-col w-full"> 
                   <LabelFieldForm field="Observación" dynamicClasses="mb-2" />
                   <textarea
                     readOnly={mode === 'view'}
@@ -483,10 +484,11 @@ const ScheduleGrid = forwardRef(({
                     rows="5"                 
                     cols="33"                 
                     placeholder="Escribe aquí una observación..."
-                    className={`filter-input p-2 ${disabledClasses}`}
+                    className={`filter-input p-2 w-full ${disabledClasses}`}
                   />
                   {errors?.observations && <ErrorMessage msg={errors.observations.message} />}  
                 </div>  
+                <HighlightedEvents events={scheduleData?.highlightedEvents ?? []} />
               </div>
             </>
           ) : (
