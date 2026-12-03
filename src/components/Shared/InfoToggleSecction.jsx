@@ -16,7 +16,7 @@ function InfoToggleSeccion({ createdBy, showTemplateToggle, readOnly, register, 
         {templateInfo?.hasTemplate ? (   
           
           <div className='bg-[#2f3d44] rounded-lg p-2 border border-[#4fa9e5] hover:border-[#9fd8ff]'>
-            <Link to={templateInfo.routePath} state={{ fromTemplate: true }}>
+            <Link to={templateInfo.routePath}>
               Ver Plantilla Generada {templateInfo.templateName}
             </Link>
           </div>

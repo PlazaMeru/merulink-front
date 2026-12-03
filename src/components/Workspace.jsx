@@ -15,11 +15,14 @@ const ShiftPage = lazy(() => import("./Shift/ShiftPage"));
 const SchedulePage = lazy(() => import("./Schedule/SchedulePage"));
 const LockerAssignPage = lazy(() => import("./LockerAssign/LockerAssignPage"));
 const EmployeePage = lazy(() => import("./Employee/EmployeePage"));
+const PrepayrollPage = lazy(() => import("./Attendance/Prepayroll/PrepayrollPage"));
+const AttendanceQueryPage = lazy(() => import("./Attendance/Query/AttendanceQueryPage"));
+const AttendanceAtHomePage = lazy(() => import("./Attendance/AtHome/AttendanceAtHomePage"));
+const AttendanceEditPage = lazy(() => import("./Attendance/Edit/AttendanceEditPage"));
 const Calendar = lazy(() => import("./Calendar/Calendar"));
 const Login = lazy(() => import("./Login"));
 const ChangePassword = lazy(() => import("./ChangePassword"));
 const ForbiddenPage = lazy(() => import("./Shared/ForbiddenPage"));
-const PublicCalendarPage = lazy(() => import("./Calendar/PublicCalendarPage"));
 
 import { EventProvider } from "../context/EventContext";
 import { LockerRoomProvider } from "../context/LockerRoomContext";
@@ -36,6 +39,10 @@ import { RoleProvider } from '../context/RoleContext';
 import { PadlockPatternProvider } from '../context/PadlockPatternContext'; 
 import { ShiftProvider } from '../context/ShiftContext'; 
 import { ScheduleProvider } from '../context/ScheduleContext'; 
+import { PrepayrollProvider } from '../context/PrepayrollContext';
+import { AttendanceQueryProvider } from '../context/AttendanceQueryContext';
+import { AttendanceAtHomeProvider } from '../context/AttendanceAtHomeContext';
+import { AttendanceEditProvider } from '../context/AttendanceEditContext';
 import { useNotification } from "../context/NotificationContext";
 import ProtectedRoute from './Shared/ProtectedRoute';
 import MainLayout from './Shared/MainLayout';
@@ -134,6 +141,30 @@ const ScheduleLayout = () => (
   </ListStateProvider>
 );
 
+const PrepayrollLayout = () => (
+  <PrepayrollProvider>
+    <Outlet />
+  </PrepayrollProvider>
+);
+
+const AttendanceQueryLayout = () => (
+  <AttendanceQueryProvider>
+    <Outlet />
+  </AttendanceQueryProvider>
+);
+
+const AttendanceAtHomeLayout = () => (
+  <AttendanceAtHomeProvider>
+    <Outlet />
+  </AttendanceAtHomeProvider>
+);
+
+const AttendanceEditLayout = () => (
+  <AttendanceEditProvider>
+    <Outlet />
+  </AttendanceEditProvider>
+);
+
 export default function Workspace() {
   const { showNotification } = useNotification();
   return (
@@ -141,7 +172,6 @@ export default function Workspace() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/cambiar-contrasena" element={<ChangePassword />} />
-        <Route path="/publico/calendario" element={<PublicCalendarPage />} />
 
         <Route path="/" element={<HomePage />} />
 
@@ -155,6 +185,26 @@ export default function Workspace() {
             {/* RRHH */}
             <Route element={<EmployeeLayout />}>
               <Route path="/empleados/*" element={<div className="main-workspace"><EmployeePage /></div>} />
+            </Route>
+
+            {/* Asistencia - Prenómina */}
+            <Route element={<PrepayrollLayout />}>
+              <Route path="/empleados/asistencia/prenomina/*" element={<div className="main-workspace"><PrepayrollPage /></div>} />
+            </Route>
+
+            {/* Asistencia - Consultar */}
+            <Route element={<AttendanceQueryLayout />}>
+              <Route path="/empleados/asistencia/ver/*" element={<div className="main-workspace"><AttendanceQueryPage /></div>} />
+            </Route>
+
+            {/* Asistencia - En Casa */}
+            <Route element={<AttendanceAtHomeLayout />}>
+              <Route path="/empleados/asistencia/en-casa/*" element={<div className="main-workspace"><AttendanceAtHomePage /></div>} />
+            </Route>
+
+            {/* Asistencia - Modificar */}
+            <Route element={<AttendanceEditLayout />}>
+              <Route path="/empleados/asistencia/editar/*" element={<div className="main-workspace"><AttendanceEditPage /></div>} />
             </Route>
 
             {/* Departamentos */}

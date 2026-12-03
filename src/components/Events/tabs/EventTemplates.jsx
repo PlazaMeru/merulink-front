@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Pencil } from 'lucide-react';
 import { useEvents } from '../../../context/EventContext';
+
+import { divideDateTime } from '../../../utils/date-utils';
 
 import ButtonDelete from '../../Shared/ButtonDelete';
 import ConfirmDialog  from '../../Shared/ConfirmDialog';
-import EventTemplateEditModal from '../modals/EventTemplateEditModal';
 
 function EventTemplates({disabled, dynamicClasses, applyTemplate, selectedCategory, setActiveTab}) {
 
-  const { templates, getTemplatesOnly, loadingTemplates, updateEvent, isTemplate, deleteEventTemplate, updateEventTemplate } = useEvents();
+  const { templates, getTemplatesOnly, loadingTemplates, updateEvent, isTemplate, deleteEventTemplate } = useEvents();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
-  const [editingTemplate, setEditingTemplate] = useState(null);
-  const [savingTemplate, setSavingTemplate] = useState(false);
 
   useEffect(() => {
       getTemplatesOnly(selectedCategory);
@@ -33,20 +31,6 @@ function EventTemplates({disabled, dynamicClasses, applyTemplate, selectedCatego
     setSelectedTemplate(null);
   };
 
-  const handleSaveTemplate = async (payload) => {
-    if (!editingTemplate) return;
-
-    setSavingTemplate(true);
-    const success = await updateEventTemplate(editingTemplate.id, payload);
-    setSavingTemplate(false);
-
-    if (success) {
-      setEditingTemplate(null);
-      // Refrescar la lista (la categoría pudo cambiar y filtra por ella)
-      await getTemplatesOnly(selectedCategory);
-    }
-  };
-
   return (
     <div className="grid grid-cols-1 gap-4 p-4">
       {templates?.length > 0 ? (
@@ -63,17 +47,7 @@ function EventTemplates({disabled, dynamicClasses, applyTemplate, selectedCatego
             >
               Usar Plantilla
             </button>
-            <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-              <button
-                disabled={disabled}
-                type="button"
-                onClick={() => setEditingTemplate(temp)}
-                title="Editar plantilla"
-                aria-label="Editar plantilla"
-                className={`tags-work-btn p-1.5! ${dynamicClasses}`}
-              >
-                <Pencil className="w-5 h-5 text-gray-200" />
-              </button>
+            <div onClick={(e) => e.stopPropagation()}>
               <ButtonDelete setIsModalOpen={() => handleDeleteClick(temp)} disabled={disabled} dynamicClasses={dynamicClasses} />
             </div>
           </div>
@@ -92,15 +66,6 @@ function EventTemplates({disabled, dynamicClasses, applyTemplate, selectedCatego
         title="Eliminar Plantilla"
         message={`¿Está seguro de que desea eliminar "${selectedTemplate?.name}"?`}
       />
-
-      {editingTemplate && (
-        <EventTemplateEditModal
-          template={editingTemplate}
-          onClose={() => setEditingTemplate(null)}
-          onSave={handleSaveTemplate}
-          submitting={savingTemplate}
-        />
-      )}
     </div>
   );
 }

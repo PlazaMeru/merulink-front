@@ -70,10 +70,6 @@ const Login = () => {
               <input
                 type="text"
                 autoFocus
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                autoComplete="username"
                 placeholder="Nombre usuario Ejem: n.apellido"
                 {...register('username')}
                 className="input-dark"
@@ -107,7 +103,7 @@ const Login = () => {
               {submitting ? 'Verificando...' : 'Iniciar Sesión'}
             </button>
             <div className="-mt-3 text-center">
-              <Link className="link-invite-mode" to={"/publico/calendario"}>
+              <Link className="link-invite-mode" to={"/"}>
                 Modo Invitado
               </Link>
             </div>

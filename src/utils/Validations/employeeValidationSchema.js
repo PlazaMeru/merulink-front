@@ -98,18 +98,13 @@ export const employeeValidationSchema = (options = {}) => {
       .optional(),
       
     address: yup.string(),
-    cityAddress: yup.string().when('address', {
-      is: (address) => Boolean(address?.trim()),
-      then: (schema) => schema.required('Ciudad es requerida si se ingresa dirección.'),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+    cityAddress: yup.string(),
     joinDate: yup.string().required('Fecha de ingreso es requerida'),
     department: yup.string().required('Departamento es requerido'),
     subDepartment: yup.string(),
     position: yup.string().required('Cargo es requerido'),
     userName: yup
       .string()
-      .trim()
       .nullable()
       .optional()
       .when('useMeruLink', {
@@ -117,12 +112,7 @@ export const employeeValidationSchema = (options = {}) => {
         then: (schema) => 
           schema
             .required('Nombre de usuario es requerido.')
-            .min(4, 'Mínimo 4 caracteres')
-            .max(20, 'Máximo 20 caracteres')
-            .matches(
-              /^[\p{L}\p{N}._-]+$/u,
-              'El usuario solo admite letras, números, punto, guion y guion bajo'
-            ),
+            .min(4, 'Mínimo 4 caracteres'),
 
         otherwise: (schema) => 
           schema.notRequired().nullable()
@@ -161,6 +151,16 @@ export const employeeValidationSchema = (options = {}) => {
           schema.notRequired().nullable()
         
       }),
+    departmentCollectedIds: yup
+      .array()
+      .when('useMeruLink', {
+        is: true,
+        then: (schema) =>
+          schema
+            .required('Debe seleccionar al menos un departamento para MeruLink')
+            .min(1, 'Debe seleccionar al menos un departamento para MeruLink'),
+        otherwise: (schema) => schema.notRequired(),
+      }),
     status: yup.boolean(),
     useMeruLink: yup.boolean(),
     useHidCard: yup.boolean(),
@@ -196,12 +196,48 @@ export const employeeValidationSchema = (options = {}) => {
           
         relationship: yup.string().required('Parentesco es requerido'),
         
+        phoneCode: yup.string().required('Código telefónico es requerido'),
+
         phone: yup
           .string()
           .required('Teléfono es requerido')
-          .matches(/^[0-9-]+$/, 'Solo se permiten números.'),
+          .matches(/^[0-9]{3}-[0-9]{4}$/, 'Formato inválido. Debe ser 000-0000'),
           
         address: yup.string().required('Dirección es requerida'),
+      })
+    ),
+
+    // Validación de datos bancarios
+    bankInformation: yup.array().of(
+      yup.object().shape({
+        id: yup.number(),
+
+        bankName: yup
+          .string()
+          .required('Nombre del banco es requerido')
+          .max(50, 'Máximo 50 caracteres'),
+
+        accountNumber: yup
+          .string()
+          .required('Número de cuenta es requerido')
+          .matches(/^[0-9]+$/, 'Solo se permiten números.')
+          .max(20, 'Máximo 20 dígitos'),
+
+        mobilePayNumber: yup
+          .string()
+          .nullable()
+          .optional()
+          .test(
+            'mobile-pay-number-format',
+            'Formato inválido. Debe ser 000-0000',
+            (number) => !number || /^[0-9]{3}-[0-9]{4}$/.test(number)
+          ),
+
+        mobilePayCode: yup.string().when('mobilePayNumber', {
+          is: (number) => !!number,
+          then: (schema) => schema.required('Código telefónico es requerido'),
+          otherwise: (schema) => schema.notRequired(),
+        }),
       })
     ),
   });

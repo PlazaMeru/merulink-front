@@ -9,18 +9,6 @@ export const STATUS_EVENTS = {
   finalized: 'Finalizado'
 }
 
-// Opciones reutilizables (formulario de eventos y edición de plantillas)
-export const STATUS_OPTIONS = [
-  { value: STATUS_EVENTS.created, label: 'Creado' },
-  { value: STATUS_EVENTS.tentative, label: 'Tentativo' },
-  { value: STATUS_EVENTS.confirmed, label: 'Confirmado' },
-];
-
-export const EVENT_TYPE_OPTIONS = [
-  { value: 'paid', label: 'Pagado' },
-  { value: 'courtesy', label: 'Cortesía' },
-];
-
 export const recurrenceOptions = [
   {
     id: 1,
