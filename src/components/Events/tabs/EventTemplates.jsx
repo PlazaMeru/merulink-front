@@ -65,16 +65,15 @@ function EventTemplates({disabled, dynamicClasses, applyTemplate, selectedCatego
             </button>
             <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
               <button
-                disabled={disabled}
                 type="button"
                 onClick={() => setEditingTemplate(temp)}
                 title="Editar plantilla"
                 aria-label="Editar plantilla"
-                className={`tags-work-btn p-1.5! ${dynamicClasses}`}
+                className={`tags-work-btn p-1.5! rounded-r-xl`}
               >
                 <Pencil className="w-5 h-5 text-gray-200" />
               </button>
-              <ButtonDelete setIsModalOpen={() => handleDeleteClick(temp)} disabled={disabled} dynamicClasses={dynamicClasses} />
+              <ButtonDelete setIsModalOpen={() => handleDeleteClick(temp)} />
             </div>
           </div>
         ))
