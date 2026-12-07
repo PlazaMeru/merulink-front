@@ -1,15 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 
-import { normalizeDateToString, getBankingYearOptions } from "../../../utils/date-utils";
+import { normalizeDateToString } from "../../../utils/date-utils";
 
 import TitleHeader from "../../Shared/TitleHeader";
-import LabelFieldForm from "../../Shared/LabelFieldForm";
+import BankingYearSelect from "./BankingYearSelect";
 import RowTableLoading from '../../Shared/RowTableLoading.jsx';
 
 function BankingMondaysList({ events = [], loading, year, onYearChange }) {
 
   const navigate = useNavigate();
-  const yearOptions = getBankingYearOptions();
   const selectedYear = year ?? new Date().getFullYear();
 
   const selectedEvent = () => {
@@ -26,20 +25,7 @@ function BankingMondaysList({ events = [], loading, year, onYearChange }) {
           <p className="text-sm text-gray-400">Este listado contiene las fechas registradas de los lunes bancarios del año seleccionado.</p>
         </div>
 
-        {/* Selector de año: el actual y el siguiente */}
-        <div className="flex items-center gap-2">
-          <LabelFieldForm field="Año" dynamicClasses="text-sm! mt-0!" />
-          <select
-            aria-label="Año del calendario de lunes bancarios"
-            className="input-dark w-28 text-center"
-            value={selectedYear}
-            onChange={(e) => onYearChange?.(Number(e.target.value))}
-          >
-            {yearOptions.map((option) => (
-              <option key={option} value={option}>{option}</option>
-            ))}
-          </select>
-        </div>
+        <BankingYearSelect year={selectedYear} onYearChange={onYearChange} />
       </div>
 
       {loading ? (

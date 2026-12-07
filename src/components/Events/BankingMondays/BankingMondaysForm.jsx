@@ -11,9 +11,10 @@ import TitleHeader from '../../Shared/TitleHeader';
 import FooterFormButtons from '../../Shared/FooterFormButtons';
 import ErrorMessage from '../../Shared/ErrorMessage';
 import HeadFormButtons from '../../Shared/HeadFormButtons';
+import BankingYearSelect from './BankingYearSelect';
 import SpanText from '../../Shared/SpanText.jsx';
 
-export default function BankingMondaysForm({ mode = 'create', event = [], onBack, year }) {
+export default function BankingMondaysForm({ mode = 'create', event = [], year }) {
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -124,17 +125,32 @@ export default function BankingMondaysForm({ mode = 'create', event = [], onBack
     }
   };
 
+  // Cambio de año: viaja en la URL, recarga fechas y registros del año elegido
+  const handleYearChange = (newYear) => {
+    if (newYear === year) return;
+
+    setCheckedDates(new Set());
+    setFormErrors({});
+    navigate(`${location.pathname}?year=${newYear}`, { replace: true });
+  };
+
   return (
     <div className="flex flex-col h-full text-white w-full p-2">
         {(viewMode) && <HeadFormButtons url={`/eventos/lunes-bancarios/edit?year=${year}`} data={eventData} /> }
 
       <header className="mb-4">
-        <TitleHeader title={`Calendario Bancario ${year}`} />
-        <p className="text-sm text-gray-400">
-          {viewMode 
-            ? "Vista de consulta de los lunes bancarios registrados." 
-            : "Marca los lunes y escribe el motivo. Solo se guardarán los marcados."}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <TitleHeader title={`Calendario Bancario ${year}`} />
+            <p className="text-sm text-gray-400">
+              {viewMode 
+                ? "Vista de consulta de los lunes bancarios registrados." 
+                : "Marca los lunes y escribe el motivo. Solo se guardarán los marcados."}
+            </p>
+          </div>
+
+          <BankingYearSelect year={year} onYearChange={handleYearChange} />
+        </div>
         
         {formErrors.global && (
           <div className="mt-4 p-3 bg-red-900/30 border border-red-500 rounded-lg flex items-center gap-2 animate-in fade-in duration-300">
@@ -193,7 +209,7 @@ export default function BankingMondaysForm({ mode = 'create', event = [], onBack
       </div>
 
       <FooterFormButtons 
-        onBack={onBack} 
+        onBack={() => navigate(`/eventos/lunes-bancarios?year=${year}`)} 
         onSave={handleSave}
         mode={mode} 
         navigate={navigate} 
