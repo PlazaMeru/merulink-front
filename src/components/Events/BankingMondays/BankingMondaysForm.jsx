@@ -27,7 +27,7 @@ export default function BankingMondaysForm({ mode = 'create', event = [], onBack
     const loadFormData = async () => {
       try {
 
-        await loadEvents({ categoryKeys: [EVENT_CAT.B_MONDAYS.key], anyDateInCategory: true });
+        await loadEvents({ categoryKeys: [EVENT_CAT.B_MONDAYS.key], year: year, anyDateInCategory: true });
 
       } catch (error) {
         console.error("Error cargando dependencias del formulario", error);
@@ -35,7 +35,7 @@ export default function BankingMondaysForm({ mode = 'create', event = [], onBack
     };
 
     loadFormData();
-  }, []);
+  }, [year]);
 
   // Inicializamos los checks basados en los eventos existentes
   useEffect(() => {
@@ -99,7 +99,7 @@ export default function BankingMondaysForm({ mode = 'create', event = [], onBack
 
       await createEditBankingEvents(dataToValidate, year, mode);
           
-      navigate(`/eventos/lunes-bancarios`, { 
+      navigate(`/eventos/lunes-bancarios?year=${year}`, { 
         state: { justChanged: true }
       });
 
@@ -126,7 +126,7 @@ export default function BankingMondaysForm({ mode = 'create', event = [], onBack
 
   return (
     <div className="flex flex-col h-full text-white w-full p-2">
-        {(viewMode) && <HeadFormButtons url="/eventos/lunes-bancarios/edit" data={eventData} /> }
+        {(viewMode) && <HeadFormButtons url={`/eventos/lunes-bancarios/edit?year=${year}`} data={eventData} /> }
 
       <header className="mb-4">
         <TitleHeader title={`Calendario Bancario ${year}`} />

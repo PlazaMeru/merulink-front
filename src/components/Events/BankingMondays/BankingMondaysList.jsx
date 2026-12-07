@@ -1,30 +1,56 @@
 import { useNavigate } from 'react-router-dom';
 
-import { normalizeDateToString } from "../../../utils/date-utils";
+import { normalizeDateToString, getBankingYearOptions } from "../../../utils/date-utils";
 
 import TitleHeader from "../../Shared/TitleHeader";
+import LabelFieldForm from "../../Shared/LabelFieldForm";
 import RowTableLoading from '../../Shared/RowTableLoading.jsx';
 
-function BankingMondaysList({ events, allBankingEvents, loading }) {
+function BankingMondaysList({ events = [], loading, year, onYearChange }) {
 
   const navigate = useNavigate();
+  const yearOptions = getBankingYearOptions();
+  const selectedYear = year ?? new Date().getFullYear();
 
   const selectedEvent = () => {
-    navigate("/eventos/lunes-bancarios/ver"); 
+    navigate(`/eventos/lunes-bancarios/ver?year=${selectedYear}`); 
   };
 
   return (
     <div className="main-data-cont table-container">
 
-      {events && events.length === 0 ? (
-        <div className="p-4">No existe calendario Bancario para este año.</div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+
+        <div>
+          <TitleHeader title={`Calendario de Lunes Bancarios ${selectedYear}`} />
+          <p className="text-sm text-gray-400">Este listado contiene las fechas registradas de los lunes bancarios del año seleccionado.</p>
+        </div>
+
+        {/* Selector de año: el actual y el siguiente */}
+        <div className="flex items-center gap-2">
+          <LabelFieldForm field="Año" dynamicClasses="text-sm! mt-0!" />
+          <select
+            aria-label="Año del calendario de lunes bancarios"
+            className="input-dark w-28 text-center"
+            value={selectedYear}
+            onChange={(e) => onYearChange?.(Number(e.target.value))}
+          >
+            {yearOptions.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="rounded-lg shadow">
+          <RowTableLoading colSpan={3} />
+        </div>
+      ) : events.length === 0 ? (
+        <div className="p-4">No existe calendario Bancario para el año {selectedYear}.</div>
       ) : (
         
         <div className="rounded-lg shadow">
-          <div className="mb-4">
-            <TitleHeader title={`Calendario de Lunes Bancarios ${new Date().getFullYear()}`} />
-            <p className="text-sm text-gray-400">Este listado contiene las próximas fechas para los lunes bancarios.</p>
-          </div>
           <table className="min-w-full border-collapse text-sm sm:text-base">
               <thead>
               <tr className="tr-thead-table">

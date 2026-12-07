@@ -220,9 +220,8 @@ export const EventProvider = ({ showNotification, publicMode = false, children }
 
       const editMode = mode === 'edit';
       const msg = editMode ? `actualizado` : `creado`;
-      const eventsToSave = mapBankingEventToBackend(eventsArray, year);
-      console.log("eventsToSave", eventsToSave)
-      const response =await axios.post(`${ENV.API_BACK_URL}events/batch-banking`, eventsToSave);
+      const payload = mapBankingEventToBackend(eventsArray, year);
+      const response =await axios.post(`${ENV.API_BACK_URL}events/batch-banking`, payload);
       
       // Si la categoría no cambió solo seteamos
       if (initialLoadCategory.includes(EVENT_CAT.B_MONDAYS.key)) {

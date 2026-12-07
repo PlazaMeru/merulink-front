@@ -20,7 +20,7 @@ import HistoryNavigation from '../Shared/HistoryNavigation.jsx';
 
 import '../../Tables.css';
 
-export default function EventsList({ categoryKeys }) {
+export default function EventsList({ categoryKeys, year }) {
   
   const navigate = useNavigate();
   const location = useLocation();
@@ -32,9 +32,13 @@ export default function EventsList({ categoryKeys }) {
   const currentSystemYear = new Date().getFullYear();
   const [historyYear, setHistoryYear] = useState(currentSystemYear);
   
+  // Año seleccionado (solo aplica a Lunes Bancarios)
+  const bankingYear = year ?? currentSystemYear;
+
   const prevCategoryKeys = useRef();
   const prevShowHistory = useRef();
   const prevHistoryYear = useRef(currentSystemYear);
+  const prevBankingYear = useRef(bankingYear);
   const isFirstRender = useRef(true);
 
   const itemsPerPage = 25;
@@ -51,13 +55,23 @@ export default function EventsList({ categoryKeys }) {
   // console.log("config?.hasLocation", config?.hasLocation);
 
   useEffect(() => {
-    // Maneja cambio de categoría o primer render
+    // Maneja cambio de categoría, cambio de año o primer render
     const loaded = JSON.parse(initialLoadCategory);
     const justChanged = locationState?.justChanged;
+    const yearChanged = prevBankingYear.current !== bankingYear;
     
     const matchLoadedCategory = loaded?.some(cat => categoryKeys?.includes(cat));
 
-    if (matchLoadedCategory && justChanged) { // Si categoría no cambió no se llama backend 
+    // Lunes Bancarios se carga completo (todo el año seleccionado)
+    const loadCategory = () => {
+      if (isBankingMondays) {
+        loadEvents({ categoryKeys: categoryKeys, year: bankingYear, anyDateInCategory: true });
+        return;
+      }
+      loadEvents({ categoryKeys: categoryKeys });
+    };
+
+    if (matchLoadedCategory && justChanged && !yearChanged) { // Si categoría no cambió no se llama backend 
       if (locationState) {
         const nextState = { ...locationState, justChanged: false };  // Actualizando el flag que viene de form
         window.history.replaceState(nextState, document.title, window.location.href);
@@ -66,8 +80,8 @@ export default function EventsList({ categoryKeys }) {
     }
     
     // Si cambió o es primer render
-    if (isFirstRender.current || prevCategoryKeys.current !== categoryKeysString) {
-      console.log("Carga por Categoría o Montaje", categoryKeys);
+    if (isFirstRender.current || prevCategoryKeys.current !== categoryKeysString || yearChanged) {
+      console.log("Carga por Categoría, Año o Montaje", categoryKeys, bankingYear);
       
       Promise.resolve().then(() => {
         setSearchValue('');
@@ -77,9 +91,10 @@ export default function EventsList({ categoryKeys }) {
         setHistoryYear(currentSystemYear);
       });
       
-      loadEvents({ categoryKeys: categoryKeys });
+      loadCategory();
       
       prevCategoryKeys.current = categoryKeysString;
+      prevBankingYear.current = bankingYear;
       prevShowHistory.current = false;
       isFirstRender.current = false;
 
@@ -98,14 +113,14 @@ export default function EventsList({ categoryKeys }) {
       if (showHistory) {
         loadEvents({ categoryKeys: categoryKeys, history: true, year: historyYear });
       } else {
-        loadEvents({ categoryKeys: categoryKeys });
+        loadCategory();
       }
 
       prevShowHistory.current = showHistory;
       prevHistoryYear.current = historyYear;
     }
 
-  }, [categoryKeysString, categoryKeys, showHistory, historyYear, loadEvents, initialLoadCategory, locationState, setSelectedCategory]);
+  }, [categoryKeysString, categoryKeys, showHistory, historyYear, bankingYear, isBankingMondays, loadEvents, initialLoadCategory, locationState, setSelectedCategory, currentSystemYear]);
 
 
   // Filtrado y detección de búsqueda
@@ -139,8 +154,13 @@ export default function EventsList({ categoryKeys }) {
   const searchTextFragmentAvise = isSearching && ` para la búsqueda ${searchValue}`;
   
   const hasBankingRegisters = isBankingMondays && eventData.some( 
-    ev => ev.extendedProps?.category.key === EVENT_CAT.B_MONDAYS.key
+    ev => ev.extendedProps?.category.key === EVENT_CAT.B_MONDAYS.key && ev.start?.startsWith(String(bankingYear))
   ) ? true : false;
+
+  // Cambio de año en Lunes Bancarios (se refleja en la URL: ?year=2027)
+  const handleBankingYearChange = (newYear) => {
+    navigate(`/eventos/${EVENT_CAT.B_MONDAYS.path}?year=${newYear}`);
+  };
 
   // Cálculos de paginación
   const totalPages = Math.ceil(dataToDisplay.length / itemsPerPage);
@@ -152,7 +172,11 @@ export default function EventsList({ categoryKeys }) {
       <div className="titles-table">
         <TitleHeader title={stringCategory} />
           {!isMeruBirthday && (
-            <ButtonNavigate url={`/eventos${isBankingMondays}/nuevo`} navigate={navigate} flagDisabled={hasBankingRegisters} />
+            <ButtonNavigate 
+              url={`/eventos${isBankingMondays}/nuevo${isBankingMondays ? `?year=${bankingYear}` : ''}`} 
+              navigate={navigate} 
+              flagDisabled={hasBankingRegisters} 
+            />
           )}
       </div>
 
@@ -177,23 +201,21 @@ export default function EventsList({ categoryKeys }) {
         />
       )}
 
-      {(dataToDisplay.length === 0 || paginatedEvents.length === 0) && !loading ? (
+      {isBankingMondays ? (
+
+        // Listado Eventos Bancarios (con selector de año)
+        <BankingMondaysList 
+          year={bankingYear}
+          onYearChange={handleBankingYearChange}
+          stringCategory={stringCategory} 
+          navigate={navigate} 
+          events={paginatedEvents} 
+          loading={loading}
+        />
+      ) : (dataToDisplay.length === 0 || paginatedEvents.length === 0) && !loading ? (
         <SpanText text={`No se encontraron coincidencias en esta categoría${searchTextFragmentAvise}.`} />
       ) : (
         <>
-          {hasBankingRegisters ? (
-
-            // Listado Eventos Bancarios
-            <BankingMondaysList 
-              stringCategory={stringCategory} 
-              navigate={navigate} 
-              events={paginatedEvents} 
-              allBankingEvents={eventData}
-              loading={loading}
-            />
-          ) : (
-
-            // Los demás Eventos
             <div className="rounded-lg shadow overflow-x-auto">
               <table className="min-w-full border-collapse text-sm sm:text-base">
                 {!loading ? (
@@ -249,7 +271,6 @@ export default function EventsList({ categoryKeys }) {
                   )}
               </table>
             </div>
-          )}
         </>
       )}
 

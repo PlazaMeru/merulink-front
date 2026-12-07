@@ -95,6 +95,17 @@ export function generateMondays (year) {
   return mondays;
 };
 
+// Años disponibles para Lunes Bancarios: el actual y el siguiente
+export function getBankingYearOptions (baseYear = new Date().getFullYear()) {
+  return [baseYear, baseYear + 1];
+};
+
+// Valida el año de la URL para Lunes Bancarios (si no es válido usa el año actual)
+export function resolveBankingYear (rawYear, baseYear = new Date().getFullYear()) {
+  const year = Number.parseInt(rawYear, 10);
+  return getBankingYearOptions(baseYear).includes(year) ? year : baseYear;
+};
+
 // Retorna "08-01-2026"
 export function normalizeDateDDMMYYY(date) {
   if (!date) return '';
