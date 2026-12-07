@@ -4,6 +4,7 @@ import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useEvents } from '../../context/EventContext';
 import { useGlobalData } from '../../context/GlobalDataContext.jsx';
+import { useAuth } from '../../context/AuthContext';
 
 import { eventValidationSchema } from '../../utils/Validations/eventValidationSchema';
 import { divideDateTime, getNextHour } from '../../utils/date-utils';
@@ -26,6 +27,8 @@ import '../../Calendar.css';
 
 export default function EventForm({ mode = 'create' }) {
 
+  const { user } = useAuth();
+
   const methods = useForm({
     resolver: yupResolver(eventValidationSchema),
     mode: 'onChange',
@@ -43,7 +46,7 @@ export default function EventForm({ mode = 'create' }) {
     formState: { errors, isSubmitting } 
   } = methods;
   
-  const [createdBy, setCreatedBy] = useState('Sistema');
+  const [createdBy, setCreatedBy] = useState('');
   const [activeTab, setActiveTab] = useState('formEvent');
   const [event, setEvent] = useState(null);
   const [templateInfo, setTemplateInfo] = useState([]);
@@ -189,7 +192,7 @@ export default function EventForm({ mode = 'create' }) {
         reset( eventReset(event) );
 
       } else if (createMode) {
-        setCreatedBy('Sistema'); // Cuando tengamos autenticación, aquí se asignaría el usuario actual
+        setCreatedBy(user.name);
         reset( eventReset(null) );
       }
 
