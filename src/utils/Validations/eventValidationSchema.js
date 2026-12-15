@@ -182,5 +182,18 @@ export const eventValidationSchema = yup.object().shape({
           
       })
     ),
+
+  // Validación del personal de servicio (empleados seleccionados del evento)
+    serviceStaff: yup.array().of(
+      yup.object().shape({
+        employeeId: yup.number()
+          .typeError('Debes seleccionar un empleado')
+          .required('Debes seleccionar un empleado'),
+
+        shortDescription: yup.string()
+          .max(255, 'La descripción es muy larga')
+          .notRequired(),
+      })
+    ),
   
 });

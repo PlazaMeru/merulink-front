@@ -92,6 +92,11 @@ export const mapEventToBackend = (formData) => {
             phone_number: sanitizePhone(fullPhone),
           };
         }) || []
+      })) || [],
+
+      serviceStaff: formData.serviceStaff?.map(row => ({
+        employee_id: row.employeeId,
+        short_description: row.shortDescription?.trim() || null,
       })) || []
       
     };

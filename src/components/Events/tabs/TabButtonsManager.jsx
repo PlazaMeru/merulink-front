@@ -11,6 +11,7 @@ function TabButtonsManager({ activeTab, setActiveTab, event, mode, errors, hasEv
     const formEventKeys = ['eventName','startDate','startTime', 'endDate','endTime','locationId'];
     if (tab.id === 'formEvent') return formEventKeys.some(k => Object.prototype.hasOwnProperty.call(errors, k));
     if (tab.id === 'eventContact') return !!errors.contacts;
+    if (tab.id === 'serviceStaff') return !!errors.serviceStaff;
     return false;
   };
 

@@ -12,6 +12,7 @@ import { getDisabledClasses } from '../../utils/global-utils';
 import { getPathByCategory, EVENT_CAT } from '../../utils/eventConfig.js';
 import { STATUS_EVENTS } from '../../utils/StaticData/event-utils';
 import { prepareContactsForForm } from '../../utils/contact-utils.js';
+import { prepareServiceStaffForForm } from '../../utils/service-staff-utils.js';
 
 import HeadFormButtons from '../Shared/HeadFormButtons.jsx';
 import FooterFormButtons from '../Shared/FooterFormButtons.jsx';
@@ -21,6 +22,7 @@ import EventTemplates from './tabs/EventTemplates.jsx';
 import EventFormContent from './EventFormContent.jsx';
 import ClientContactForm from '../Client/ClientContactForm.jsx';
 import RequiredMark from '../Shared/RequiredMark.jsx';
+import ServiceStaffForm from './tabs/ServiceStaffForm.jsx';
 import { Tags, ChevronDown } from 'lucide-react';
 
 import '../../Calendar.css';
@@ -177,7 +179,8 @@ export default function EventForm({ mode = 'create' }) {
         category: event?.extendedProps?.category?.key,
         isTemplate: isTemplateValue,
         templateName: templateNameValue,
-        contacts: event?.contacts ? prepareContactsForForm(event.contacts) : []
+        contacts: event?.contacts ? prepareContactsForForm(event.contacts) : [],
+        serviceStaff: prepareServiceStaffForForm(event?.serviceStaff)
       }
   }
 
@@ -310,6 +313,16 @@ export default function EventForm({ mode = 'create' }) {
             dynamicClasses={disabledClasses}
           />
         );
+      
+      case 'serviceStaff':
+        return ( 
+          <ServiceStaffForm 
+            // este componente USA useFormContext
+            viewMode={viewMode}
+            dynamicClasses={disabledClasses}
+          />
+        );
+      
     }  
   };
 

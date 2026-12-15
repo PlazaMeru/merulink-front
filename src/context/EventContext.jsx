@@ -8,6 +8,7 @@ import { fixedEvents } from '../utils/StaticData/event-utils';
 import { CATEGORY_CONFIGS, DEFAULT_CONFIG, EVENT_CAT } from '../utils/eventConfig';
 import { mapEventToBackend } from '../utils/mappers/eventMapper';
 import { mapBankingEventToBackend } from '../utils/mappers/bankingEventMapper';
+import { isActiveEmployee, sortEmployeesByName } from '../utils/service-staff-utils';
 
 const EventContext = createContext();
 
@@ -31,6 +32,8 @@ export const EventProvider = ({ showNotification, publicMode = false, children }
   const [initialLoadCategory, setInitialLoadCategory] = useState(null);
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1);
+  const [staffEmployees, setStaffEmployees] = useState([]);
+  const [loadingStaffEmployees, setLoadingStaffEmployees] = useState(false);
   const { categoryEvents } = useGlobalData();
 
   const config = CATEGORY_CONFIGS[selectedCategory] || DEFAULT_CONFIG;
@@ -68,6 +71,23 @@ export const EventProvider = ({ showNotification, publicMode = false, children }
       setLoading(false);
     }
   }, [googleEvents]);
+
+  // *** Personal de servicio: empleados activos ordenados alfabéticamente
+  const loadStaffEmployees = useCallback(async () => {
+    setLoadingStaffEmployees(true);
+    try {
+
+      const response = await axios.get(`${ENV.API_BACK_URL}employees`);
+      const employees = response.data.data ?? [];
+      setStaffEmployees(sortEmployeesByName(employees.filter(isActiveEmployee)));
+
+    } catch (err) {
+      console.log("error", err);
+      showNotification('Error al cargar empleados:', err.response?.data?.message || err.message, 'error');
+    } finally {
+      setLoadingStaffEmployees(false);
+    }
+  }, [showNotification]);
 
 
   // *** Recargar datos manualmente
@@ -346,7 +366,10 @@ export const EventProvider = ({ showNotification, publicMode = false, children }
     currentYear,
     currentMonth,
     setCurrentYear,
-    setCurrentMonth
+    setCurrentMonth,
+    staffEmployees,
+    loadingStaffEmployees,
+    loadStaffEmployees
   };
 
   return (
